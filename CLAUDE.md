@@ -50,7 +50,6 @@ list. Those are general best practices; the tokens above still win on overlap.
 - public/images/node_modules/ and public/images/.astro/ are stray local dirs
   (git-ignored, not tracked) — safe to delete from disk.
 - README.md is still the Astro starter template.
-- index.astro + de-laval-nozzle.astro footers link to bare https://github.com.
 - src/layouts + src/components are dead starter files.
 
 ## Boundaries for parallel edits
