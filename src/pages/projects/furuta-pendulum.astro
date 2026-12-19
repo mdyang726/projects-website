@@ -75,6 +75,18 @@
                 <p>
                     I derived the nonlinear equations of motion by hand with Lagrangian mechanics and put them in manipulator form. Before designing anything, I checked the model three ways. Energy drifted only about 1e-9 J in an undamped run. My equations matched the published model from Cazzolato and Prime (2011) exactly. I also compared my hand-derived Jacobian to a central-difference one, and they agreed.
                 </p>
+                <figure class="image-figure image-figure--data">
+                    <div class="image-placeholder">
+                        <img
+                            src="/images/furuta-pendulum/open-loop-response.png"
+                            alt="Two plots. Top: with no torque, the pendulum angle swings between about 10 and 350 degrees while the arm rocks within about plus or minus 20 degrees. Bottom: total energy change stays below one billionth of a joule over 10 seconds."
+                            loading="lazy"
+                        />
+                        <p class="caption">
+                            Open loop with no torque, released 10° from upright. The pendulum falls through the bottom and swings back up to nearly upright on the other side, again and again, while the arm rocks back and forth. Total energy stays within about 1e-9 J of where it started over the 10 s run, and I used that to check the equations of motion.
+                        </p>
+                    </div>
+                </figure>
                 <p>
                     I then linearized about upright. The linear model is controllable (rank 4), so full-state feedback could in principle place every pole.
                 </p>
@@ -85,12 +97,87 @@
                 <p>
                     I first tried a PD controller that only looked at the pendulum angle. The arm drifted away because nothing was watching it, so I moved on to full-state feedback.
                 </p>
+                <figure class="image-figure image-figure--data">
+                    <div class="image-placeholder">
+                        <img
+                            src="/images/furuta-pendulum/pd-on-theta-only.png"
+                            alt="Three plots for PD control on the pendulum angle only. The pendulum angle drops from 10 degrees to zero in about 0.4 seconds, but the arm angle climbs in a straight line to about 480 degrees by 4 seconds. Torque returns to zero quickly."
+                            loading="lazy"
+                        />
+                        <p class="caption">
+                            PD control on the pendulum angle alone. The pendulum settles in about 0.4 s, but the arm keeps turning at a steady rate and passes 480° by 4 s.
+                        </p>
+                    </div>
+                </figure>
                 <p>
-                    For pole placement I swept 75 designs over decay rate and damping. The best was σ = 4.5 and ζ = 0.6, which settled in 0.89 s and used at most 0.037 N·m of torque. For LQR I started the weights from Bryson's rule and swept 42 weightings. The best one settled in 0.86 s and used at most 0.044 N·m.
+                    For pole placement I swept 75 designs over decay rate and damping. The best was σ = 4.5 and ζ = 0.6, which settled in 0.89 s and used at most 0.037 N·m of torque.
                 </p>
+                <figure class="image-figure image-figure--data">
+                    <div class="image-placeholder">
+                        <img
+                            src="/images/furuta-pendulum/pole-sweep-tradeoff.png"
+                            alt="Scatter plot of pendulum settling time against peak torque for the pole placement sweep. Green points meet every requirement and cluster between 0.034 and 0.055 newton meters with settling times under 1 second. A column of red points sits on the 0.056 newton meter torque limit line."
+                            loading="lazy"
+                        />
+                        <p class="caption">
+                            All 75 pole placement designs, plotted by peak torque and pendulum settling time. Green designs meet every requirement. The column of red points on the right hit the 0.056 N·m torque limit.
+                        </p>
+                    </div>
+                </figure>
+                <figure class="image-figure image-figure--data">
+                    <div class="image-placeholder">
+                        <img
+                            src="/images/furuta-pendulum/pole-placement-closed-loop.png"
+                            alt="Three plots for the chosen pole placement design from a 10 degree tilt. The pendulum angle dips to minus 6 degrees and settles near zero by about 1 second. The arm swings out to about 25 degrees and returns. Torque peaks near 0.037 newton meters, inside the dashed limit lines."
+                            loading="lazy"
+                        />
+                        <p class="caption">
+                            The chosen pole placement design, with poles at −4.5 ± 6i, −13 and −15, starting from a 10° tilt. The pendulum settles in 0.89 s. On the way, the arm swings out about 25° and comes back while the torque stays inside the dashed limit lines.
+                        </p>
+                    </div>
+                </figure>
+                <p>
+                    For LQR I started the weights from Bryson's rule and swept 42 weightings. The best one settled in 0.86 s and used at most 0.044 N·m.
+                </p>
+                <figure class="image-figure image-figure--data">
+                    <div class="image-placeholder">
+                        <img
+                            src="/images/furuta-pendulum/lqr-sweep-tradeoff.png"
+                            alt="Scatter plot of pendulum settling time against control effort for the LQR sweep. Settling time falls as effort rises. Green points that meet every requirement sit in a narrow band just under the 1 second settling line."
+                            loading="lazy"
+                        />
+                        <p class="caption">
+                            All 42 LQR weightings, plotted by control effort and pendulum settling time. Green designs meet every requirement.
+                        </p>
+                    </div>
+                </figure>
+                <figure class="image-figure image-figure--data">
+                    <div class="image-placeholder">
+                        <img
+                            src="/images/furuta-pendulum/lqr-balanced.png"
+                            alt="Three plots for the chosen LQR design from a 10 degree tilt. The pendulum angle dips to about minus 6 degrees and settles near zero before 1 second. The arm swings out to about 23 degrees and returns. Torque peaks near 0.044 newton meters, inside the limit lines."
+                            loading="lazy"
+                        />
+                        <p class="caption">
+                            The chosen LQR design from the same 10° tilt. The pendulum settles in 0.86 s with a peak torque of 0.044 N·m.
+                        </p>
+                    </div>
+                </figure>
                 <p>
                     A more aggressive LQR design settled faster, at 0.79 s. It saturated the motor right at t = 0, though. The torque limit was a hard requirement, so I dropped that design.
                 </p>
+                <figure class="image-figure image-figure--data">
+                    <div class="image-placeholder">
+                        <img
+                            src="/images/furuta-pendulum/lqr-aggressive.png"
+                            alt="Three plots for the aggressive LQR design. The pendulum and arm settle faster than the balanced design, but the torque trace starts right at the 0.056 newton meter limit line at time zero."
+                            loading="lazy"
+                        />
+                        <p class="caption">
+                            The aggressive LQR design. It settles faster, but the torque starts right at the limit at t = 0, so I dropped it.
+                        </p>
+                    </div>
+                </figure>
             </div>
 
             <p class="section-label">Verification &amp; Robustness</p>
@@ -98,6 +185,18 @@
                 <p>
                     I ran every design through the full nonlinear model and logged pass or fail for each requirement in an Excel workbook. I rebuilt the closed loop in Simulink and it matched the ode45 results.
                 </p>
+                <figure class="image-figure image-figure--data">
+                    <div class="image-placeholder">
+                        <img
+                            src="/images/furuta-pendulum/simulink-vs-ode45.png"
+                            alt="Pendulum angle over 4 seconds from Simulink and from the ode45 simulation. The solid and dashed traces overlap exactly, dipping to minus 6 degrees and settling near zero."
+                            loading="lazy"
+                        />
+                        <p class="caption">
+                            Pendulum angle for the same controller in Simulink and in my ode45 simulation. The two traces lie on top of each other.
+                        </p>
+                    </div>
+                </figure>
                 <p>
                     Then I changed the arm inertia by ±20%. With the 20% heavier arm, both controllers failed the overshoot requirement. The reason is that the input matrix scales with 1/det M<sub>0</sub>, so a heavier arm weakens the motor's effect on the pendulum.
                 </p>
@@ -306,6 +405,28 @@
                 display: block;
                 width: 100%;
                 height: auto;
+            }
+
+            .image-placeholder .caption {
+                font-family: "DM Mono", monospace;
+                font-size: 11px;
+                color: #b4b2a9;
+                padding: 10px 12px;
+                margin: 0;
+                max-width: none;
+            }
+
+            .image-figure {
+                max-width: 460px;
+                margin: 0 auto 1.5rem;
+            }
+
+            .image-figure--narrow {
+                max-width: 320px;
+            }
+
+            .image-figure--data {
+                max-width: 100%;
             }
 
             .image-row {
